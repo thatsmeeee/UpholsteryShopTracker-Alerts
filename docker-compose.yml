@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # Backend API Service
+  app:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: upholstery_shop_api
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=mysql
+      - DB_USER=upholstery_user
+      - DB_PASSWORD=secure_password_123
+      - DB_NAME=upholstery_shop
+      - JWT_SECRET=your_super_secret_jwt_key_change_this_in_production
+      - JWT_EXPIRES_IN=24h
+      - EMAIL_HOST=smtp.gmail.com
+      - EMAIL_PORT=587
+      - EMAIL_USER=your_email@gmail.com
+      - EMAIL_PASS=your_gmail_app_password
+      - TWILIO_ACCOUNT_SID=your_twilio_account_sid
+      - TWILIO_AUTH_TOKEN=your_twilio_auth_token
+      - TWILIO_PHONE_NUMBER=your_twilio_phone_number
+      - ADMIN_PHONE_NUMBER=+1234567890
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - upholstery_network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  # MySQL Database Service
+  mysql:
+    image: mysql:8.0
+    container_name: upholstery_shop_db
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password_123
+      - MYSQL_DATABASE=upholstery_shop
+      - MYSQL_USER=upholstery_user
+      - MYSQL_PASSWORD=secure_password_123
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    restart: unless-stopped
+    networks:
+      - upholstery_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+      start_period: 40s
+
+  # Frontend Service (Nginx)
+  frontend:
+    image: nginx:alpine
+    container_name: upholstery_shop_frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+    networks:
+      - upholstery_network
+
+  # Redis for session management (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: upholstery_shop_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - upholstery_network
+    command: redis-server --appendonly yes
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  upholstery_network:
+    driver: bridge

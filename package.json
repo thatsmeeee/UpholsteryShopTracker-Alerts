@@ -1,0 +1,38 @@
+{
+  "name": "upholstery-shop",
+  "version": "1.0.0",
+  "description": "Upholstery Shop Tracking System - Frontend",
+  "private": true,
+  "scripts": {
+    "start": "npx serve frontend -p 3000",
+    "dev": "npx serve frontend -p 3000",
+    "build": "echo 'No build process needed for static files'",
+    "serve": "npx serve frontend -p 3000",
+    "backend": "cd backend && npm run dev",
+    "backend:start": "cd backend && npm start",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "install:all": "npm install && cd backend && npm install",
+    "setup": "npm run install:all && echo 'Setup complete! Configure backend/.env and run npm run dev'"
+  },
+  "keywords": [
+    "upholstery",
+    "tracking",
+    "management",
+    "dashboard",
+    "nodejs",
+    "express",
+    "mysql"
+  ],
+  "author": "Upholstery Shop Development Team",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  }
+}
